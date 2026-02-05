@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VSTEP PRO: ANH TRAI & EM XINH</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --sidebar-bg: #1e1e1e;
+            --primary: #ff4757; /* Màu Anh Trai */
+            --secondary: #2ed573; /* Màu Em Xinh */
+            --accent: #3742fa;
+            --text-main: #f1f2f6;
+            --text-muted: #a4b0be;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- MÀN HÌNH CHÀO (WELCOME SCREEN) --- */
+        #welcome-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: black;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 9999; transition: opacity 0.8s ease-in-out;
+            background-image: radial-gradient(circle, #2c3e50, #000000);
+        }
+
+        .welcome-title {
+            font-size: 4rem; font-weight: 900; text-transform: uppercase;
+            background: linear-gradient(45deg, #ff4757, #ffa502, #2ed573, #3742fa);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 20px; animation: shine 3s infinite linear; text-align: center;
+        }
+
+        .welcome-btn {
+            padding: 15px 50px; font-size: 1.5rem; font-weight: 700;
+            background: transparent; color: white; border: 2px solid #ff4757;
+            border-radius: 50px; cursor: pointer; transition: 0.3s;
+            box-shadow: 0 0 15px rgba(255, 71, 87, 0.5);
+        }
+        .welcome-btn:hover { background: #ff4757; transform: scale(1.1); box-shadow: 0 0 30px #ff4757; }
+        
+        @keyframes shine { 0% {filter: hue-rotate(0deg);} 100% {filter: hue-rotate(360deg);} }
+
+        /* --- GIAO DIỆN CHÍNH (MAIN APP) --- */
+        #app-interface {
+            display: none; width: 100%; height: 100%; opacity: 0; transition: opacity 1s;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 300px; background-color: var(--sidebar-bg);
+            display: flex; flex-direction: column; border-right: 1px solid #333;
+        }
+        .brand {
+            padding: 20px; text-align: center; font-size: 1.5rem; font-weight: 900;
+            color: var(--primary); letter-spacing: 2px; border-bottom: 1px solid #333;
+        }
+        .menu-list { flex: 1; overflow-y: auto; padding: 10px; }
+        .menu-list::-webkit-scrollbar { width: 5px; }
+        .menu-list::-webkit-scrollbar-thumb { background: #555; border-radius: 5px; }
+
+        .menu-cat {
+            font-size: 0.75rem; text-transform: uppercase; color: #777; margin: 15px 0 5px 10px; font-weight: 800;
+        }
+        .menu-item {
+            display: block; width: 100%; padding: 12px 15px; margin-bottom: 5px;
+            text-align: left; background: transparent; border: none; border-radius: 8px;
+            color: var(--text-muted); cursor: pointer; transition: 0.2s; font-size: 0.9rem;
+        }
+        .menu-item:hover { background: var(--glass); color: white; }
+        .menu-item.active { background: var(--primary); color: white; font-weight: 700; box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3); }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1; padding: 30px; overflow-y: auto; background: #121212; position: relative;
+        }
+        .lesson-header {
+            font-size: 2rem; font-weight: 800; color: var(--text-main); margin-bottom: 30px;
+            border-bottom: 2px solid #333; padding-bottom: 10px;
+        }
+        
+        .qa-card {
+            background: #1e1e1e; border-radius: 16px; padding: 30px; margin-bottom: 40px;
+            border: 1px solid #333;
+        }
+        .question { font-size: 1.2rem; font-weight: 700; color: #ffa502; margin-bottom: 15px; display: flex; gap: 10px; }
+        
+        /* Input & Grading Area */
+        textarea.user-input {
+            width: 100%; height: 120px; background: #000; border: 1px solid #444;
+            border-radius: 8px; padding: 15px; color: white; font-size: 1rem;
+            resize: vertical; margin-bottom: 10px; font-family: 'Montserrat', sans-serif;
+        }
+        textarea.user-input:focus { outline: none; border-color: var(--primary); }
+
+        .btn-group { display: flex; gap: 10px; margin-bottom: 15px; }
+        .btn { padding: 10px 20px; border-radius: 5px; border: none; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .btn-grade { background: var(--secondary); color: #000; }
+        .btn-reveal { background: #333; color: white; }
+        .btn:hover { transform: translateY(-2px); opacity: 0.9; }
+
+        .score-box {
+            background: #2d3436; padding: 15px; border-radius: 8px; margin-bottom: 15px;
+            border-left: 5px solid #aaa; display: none; animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .answer-box {
+            background: #2f3542; padding: 20px; border-radius: 8px; font-size: 1rem;
+            line-height: 1.6; white-space: pre-wrap; display: none; border-left: 4px solid var(--primary);
+        }
+
+        /* WIDGETS */
+        .widgets {
+            width: 320px; background: #181818; border-left: 1px solid #333;
+            padding: 20px; display: flex; flex-direction: column; gap: 20px;
+        }
+        .widget-card { background: #1e1e1e; padding: 15px; border-radius: 12px; border: 1px solid #333; }
+        
+        .music-player {
+            width: 100%; aspect-ratio: 16/9; background: black; border-radius: 8px; overflow: hidden; margin-bottom: 10px;
+        }
+        .music-controls { display: flex; gap: 5px; }
+        .music-btn {
+            flex: 1; padding: 8px; font-size: 0.75rem; background: #333; color: #aaa;
+            border: none; border-radius: 4px; cursor: pointer; font-weight: 700;
+        }
+        .music-btn.active { background: var(--primary); color: white; }
+
+        .timer-display { font-size: 3rem; font-weight: 800; color: white; text-align: center; font-family: monospace; }
+        
+        @media (max-width: 1000px) { .widgets { display: none; } .sidebar { width: 250px; } }
+    </style>
+</head>
+<body>
+
+    <div id="welcome-screen">
+        <div class="welcome-title">VSTEP MASTER<br>ANH TRAI & EM XINH</div>
+        <button class="welcome-btn" onclick="enterApp()">VÀO HỌC NGAY</button>
+        <p style="margin-top: 20px; color: #777;">Full Dữ Liệu - Chấm Điểm AI - Nhạc Chill</p>
+    </div>
+
+    <div id="app-interface" style="display: flex; width: 100%; height: 100%;">
+        
+        <div class="sidebar">
+            <div class="brand">VSTEP PRO</div>
+            <div class="menu-list" id="menu-list">
+                </div>
+        </div>
+
+        <div class="main-content">
+            <div id="lesson-container">
+                </div>
+        </div>
+
+        <div class="widgets">
+            <div class="widget-card">
+                <h4 style="color:var(--primary); margin-bottom:10px;">MUSIC STATION</h4>
+                <div class="music-player">
+                    <iframe id="yt-embed" 
+                        src="https://www.youtube.com/embed?listType=search&list=Anh+Trai+Say+Hi+Mua+2+Remix&autoplay=1&mute=1" 
+                        frameborder="0" allow="autoplay; encrypted-media" allowfullscreen>
+                    </iframe>
+                </div>
+                <div class="music-controls">
+                    <button class="music-btn active" onclick="playMusic('anh_trai', this)">ANH TRAI MÙA 2</button>
+                    <button class="music-btn" onclick="playMusic('em_xinh', this)">EM XINH</button>
+                </div>
+                <p style="font-size:0.7rem; color:#666; margin-top:5px; text-align:center;">*Bấm vào video để bật tiếng</p>
+            </div>
+
+            <div class="widget-card">
+                <h4 style="color:var(--secondary); margin-bottom:10px;">VSTEP TIMER</h4>
+                <div class="timer-display" id="timer">25:00</div>
+                <button class="btn" style="width:100%; background:#fff; color:#000; margin-top:5px;" onclick="toggleTimer()">START / STOP</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // =========================================================================
+    // DỮ LIỆU ĐẦY ĐỦ NGUYÊN VĂN (WORD-FOR-WORD TỪ PDF)
+    // =========================================================================
+    const fullData = {
+        // --- SPEAKING PART 1 ---
+        'sp1_hobbies': {
+            category: "Speaking Part 1", title: "Hobbies & Interests",
+            content: [
+                {q: "What do you often do in your free time?", a: "I often read books in my free time. That's because it's fun and interesting. It makes me feel good and gives me energy. So, It helps to reduce my stress. Also, it's a good way to kill time."},
+                {q: "Do you play sports?", a: "Yes, I do. I often play badminton. That's because it's fun and interesting. It makes me feel good and gives me energy. Also, it's a good way to kill time. Actually, I usually play badminton with my best friend, Phuong, because I have a tight relationship with her."},
+                {q: "Do you watch TV?", a: "Yes, I do. I often watch TV after dinner with my family. We watch our favorite TV shows together."},
+                {q: "Do you read books?", a: "Yes, I do. I am a big fan of books. That's because it can help to reduce the stress and improve my knowledge. Also, it's a good way to kill time."}
+            ]
+        },
+        'sp1_family': {
+            category: "Speaking Part 1", title: "Family",
+            content: [
+                {q: "Who never cooks in your family?", a: "Actually, I never cook in the family. This is because I'm too busy with my work and I hardly have time to do other things. So, my mom often cooks for me and my family."},
+                {q: "I would like to talk about my family.", a: "There are 4 people in my family: my parents, me and my sister. My parents are farmers. My sister and I are university students.\n\nI like talking with my mom. She is very patient to me and she often gives me helpful advice whenever I have problems.\n\nMy family often watch TV after dinner together. Also, we play sports or go picnic at the weekend."}
+            ]
+        },
+        'sp1_transport': {
+            category: "Speaking Part 1", title: "Transport",
+            content: [
+                {q: "How do you usually get to and from work/college? Why?", a: "I usually get to and from college by motorbike. Because my house is near my school, it takes me only 10 minutes to go to school by motorbike. ALSO, my area doesn't have public transport. So, I use my motorbike every day to go to school."},
+                {q: "How often do you take taxis?", a: "I never take a taxi. That's because it's a waste of money. It costs a lot of money to go by taxi. Since I'm a university student, I live on a tight budget."}
+            ]
+        },
+        // --- SPEAKING PART 2 ---
+        'sp2_relax': {
+            category: "Speaking Part 2", title: "Relaxing Weekend",
+            content: [
+                {q: "Situation: Which of the following would be the best way to spend a relaxing weekend: watching TV at home, going on a trip, or hanging out with friends in a café?", a: "My situation is there are 3 options to spend a relaxing weekend: watching TV at home, going on a trip, or hanging out with friends in a café.\n\nWhen choosing among the three options, I believe that **hanging out with friends in a café** is the best choice for several reasons.\nFirst, it is good and suitable. Many people would choose to hang out with friends in a café in this situation. So, it's a common choice.\nIn addition, it's fun and interesting. It makes me feel good and gives me energy. So, It helps to reduce my stress. Also, it's a good way to kill time.\nFinally, it saves money. A cup of coffee is cheap. It costs only 25 thousand VND.\n\nHowever, there are several reasons why I don't choose the other options.\nFirst, it is boring to watch TV at home. It's very stressful.\nMoreover, it is inconvenient to go on a trip. It is very expensive and time-consuming.\n\nTaking everything into consideration, I would go for hanging out with friends in a café."}
+            ]
+        },
+        'sp2_gift': {
+            category: "Speaking Part 2", title: "Birthday Gift",
+            content: [
+                {q: "Situation: You are considering a birthday present for a friend. There are three suggestions: a clothing item, a book, a pair of movie tickets.", a: "When choosing among the three options, I believe that **a book** is the best choice for several reasons.\nFirst, it is good and suitable. So, it's a common choice.\nIn addition, My friend loves reading books. It's fun and interesting. It helps to reduce stress. Also, it's a good way to kill time.\nFinally, It saves money. A book is cheap. It costs only 50 thousand VND. Since I'm a university student, I live on a tight budget.\n\nHowever, there are several reasons why I don't choose the other options.\nFirst, it is not useful. My friend doesn't like watching movies. So, it's a waste of money.\nMoreover, It's a waste of time to buy clothes. It takes a long time to choose a clothing item for her. And she might not like it."}
+            ]
+        },
+        // --- SPEAKING PART 3 ---
+        'sp3_zoos': {
+            category: "Speaking Part 3", title: "Animals in Zoos",
+            content: [
+                {q: "Topic: There are many disadvantages of keeping animals in zoos.", a: "There are many disadvantages of keeping animals in zoos.\n\nFirstly, animals can **lack survival skills**. People feed the animals in zoos so these animals cannot hunt for food themselves. It is not good for their health and behavior.\n\nSecondly, animals can **lack living space**. Some big animals like elephants and lions need open space to move and run freely, but space is limited in zoos.\n\nFinally, animals can **lose freedom** in zoos. They are always kept in cages and don’t have the chance to go out and run freely.\n\nTherefore, These are the disadvantages of keeping animals in zoos.\n\n(Follow-up Questions)\nThere are some benefits of keeping animals in zoos. Firstly, we can keep them safe. We can protect the animals that are in danger. We can provide food and shelter for them. Secondly, we can make money when keeping animals in zoos. We can sell tickets to the zoo. Finally, we can teach children knowledge about animals at the zoo."}
+            ]
+        },
+        'sp3_reading': {
+            category: "Speaking Part 3", title: "Reading Habits",
+            content: [
+                {q: "Topic: Reading habit should be encouraged among teenagers.", a: "Reading habit should be encouraged among teenagers for the following reasons.\n\nFirstly, reading can **help teenagers reduce stress**. They can be stressed about many things, such as their friends or their school work. Reading books is fun and interesting.\n\nSecondly, reading can **increase knowledge**. For example, if they want to know more about history, they can read history books.\n\nFinally, reading can **improve memory**.\n\nTherefore, reading habit should be encouraged among teenagers."}
+            ]
+        },
+        // --- WRITING TASK 1 ---
+        'wt1_aldora': {
+            category: "Writing Task 1", title: "Letter to Aldora",
+            content: [
+                {q: "You have just received a letter from one of your close friends, Aldora from England. She is looking forward to your visit to London. Write a letter to her.", a: "Dear Aldora,\n\nThanks for your email. I hope you and your family are well. I'm excited to see you in London soon.\n\nFirstly, I want to tell you about my arrival time. My flight arrives at 9 in the morning on the 25th of October. I'm very happy that you can pick me up from the airport. I am sure you will recognise me because I haven't changed at all in the last 5 years.\n\nI haven't been to London before. This is the first time I come to London. I will stay there for 5 days. During my stay, I want to visit Big Ben Tower and some interesting places as well. Also, I want to try some traditional food and delicious dishes.\n\nI have to get back to work now. I look forward to seeing you soon in London.\n\nAll the best,"}
+            ]
+        },
+        'wt1_complaint': {
+            category: "Writing Task 1", title: "Complaint Sports Center",
+            content: [
+                {q: "Write a letter to a sports center manager complaining about the service (changing room, equipment).", a: "Dear Mr. Smith,\n\nThank you for your email. I am writing to give my opinions so that you can improve the service quality for your sports center.\n\nFirst of all, I chose your center because it is near my house. It takes about 10 minutes to go from my house to the center.\n\nSecondly, I am satisfied using the sports facilities. The equipment is very new and modern. However, I am unhappy with the changing room. It takes too much time to wait for it. Therefore, I want to have more changing rooms. Finally, I would like to have new yoga equipment. I plan to do yoga next month.\n\nI look forward to receiving your reply soon.\n\nBest regards,"}
+            ]
+        },
+        // --- WRITING TASK 2 ---
+        'wt2_online': {
+            category: "Writing Task 2", title: "Online Learning",
+            content: [
+                {q: "Discuss the advantages and disadvantages of online learning.", a: "Online learning is a form of distance learning that takes place over the Internet. Some people believe that e-learning will replace traditional classes in the future. This essay aims to discuss the advantages and disadvantages of online learning.\n\nOn the one hand, people can study online anywhere anytime conveniently. For example, I am a university student and I have to work part-time. As a result, I don't have enough time to take more classes and I have to take online classes. Now, I can choose to study whenever I want and I don't even have to leave the house.\n\nOn the other hand, it's difficult to focus when studying online. Because people have to study alone at home, they can be distracted by many other things. It will be hard for them to focus on their study. Also, they can become lazy and quit the class if there is no teacher attending.\n\nIn conclusion, although people can study online anywhere anytime conveniently, it's difficult to focus. As a result, one should consider both advantages and disadvantages before deciding to study online."}
+            ]
+        },
+        'wt2_internet': {
+            category: "Writing Task 2", title: "The Internet",
+            content: [
+                {q: "Discuss the advantages and disadvantages of using the Internet.", a: "People tend to use the Internet for various purposes. This essay aims to discuss the advantages and disadvantages of using the Internet.\n\nOn the one hand, the Internet is very convenient. It saves money and time. Nowadays, the Internet can be a good resource in any given situation. There is nothing we cannot do by using the Internet.\n\nOn the other hand, it's not good to use the Internet for a long time. Using the Internet for so long can lead to health problems. Also, it can lead to game addictions for children. Their school work will be badly affected.\n\nIn conclusion, although people use the Internet anywhere and anytime conveniently, it can lead to serious problems such as bad health and addictions."}
+            ]
+        },
+        'wt2_braindrain': {
+            category: "Writing Task 2", title: "Brain Drain",
+            content: [
+                {q: "Discuss the causes of brain drain and suggest several solutions.", a: "Several studies indicate that brain drain phenomenon has become a common trend in developing countries. It is believed that this phenomenon causes a huge financial loss to the home countries. This essay aims to discuss the causes of brain drain and suggest several solutions.\n\nThere are some reasons for this trend. The main reason is that many people decide to move and stay abroad to have a higher income and a better standard of living. Developed countries have modern facilities and better services. Another reason is that developed countries have a better education system.\n\nHowever, there are some actions that the government can take to solve this problem. Firstly, the government should invest more in modern facilities to improve life quality. For example, they should improve public transport and have more parks. A second measure is to improve the education system. The government should open more high quality schools.\n\nIn conclusion, both governments and society should be aware of all the reasons behind this trend in order to tackle the issue."}
+            ]
+        }
+    };
+
+    // =========================================================================
+    // LOGIC JAVASCRIPT
+    // =========================================================================
+
+    // 1. Enter App Animation
+    function enterApp() {
+        const welcome = document.getElementById('welcome-screen');
+        const app = document.getElementById('app-interface');
+        welcome.style.opacity = '0';
+        setTimeout(() => {
+            welcome.style.display = 'none';
+            app.style.display = 'flex';
+            setTimeout(() => { app.style.opacity = '1'; }, 100);
+            loadLesson('sp1_hobbies', document.querySelector('.menu-item')); // Load first lesson
+        }, 800);
+    }
+
+    // 2. Generate Menu
+    const menuList = document.getElementById('menu-list');
+    let currentCategory = "";
+
+    for (const key in fullData) {
+        const item = fullData[key];
+        if (item.category !== currentCategory) {
+            currentCategory = item.category;
+            const cat = document.createElement('div');
+            cat.className = 'menu-cat';
+            cat.innerText = currentCategory;
+            menuList.appendChild(cat);
+        }
+        const btn = document.createElement('button');
+        btn.className = 'menu-item';
+        btn.innerText = item.title;
+        btn.onclick = () => loadLesson(key, btn);
+        menuList.appendChild(btn);
+    }
+
+    // 3. Load Lesson
+    function loadLesson(key, btn) {
+        if(btn) {
+            document.querySelectorAll('.menu-item').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        const data = fullData[key];
+        const container = document.getElementById('lesson-container');
+        let html = `<div class="lesson-header">${data.title}</div>`;
+
+        data.content.forEach((qa, index) => {
+            html += `
+                <div class="qa-card">
+                    <div class="question"><i class="fas fa-question-circle"></i> ${qa.q}</div>
+                    
+                    <textarea id="input-${index}" class="user-input" placeholder="Nhập câu trả lời của bạn để hệ thống chấm điểm..."></textarea>
+                    
+                    <div class="btn-group">
+                        <button class="btn btn-grade" onclick="gradeAnswer(${index}, \`${escapeHtml(qa.a)}\`)">
+                            <i class="fas fa-check-circle"></i> Chấm điểm VSTEP
+                        </button>
+                        <button class="btn btn-reveal" onclick="toggleAnswer(this)">
+                            <i class="fas fa-eye"></i> Xem bài mẫu (Nguyên văn)
+                        </button>
+                    </div>
+
+                    <div id="score-${index}" class="score-box"></div>
+                    <div class="answer-box">${qa.a}</div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+        document.querySelector('.main-content').scrollTop = 0;
+    }
+
+    function escapeHtml(text) {
+        return text.replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+
+    function toggleAnswer(btn) {
+        const box = btn.parentElement.nextElementSibling.nextElementSibling;
+        if(box.style.display === 'block') {
+            box.style.display = 'none';
+            btn.innerHTML = '<i class="fas fa-eye"></i> Xem bài mẫu (Nguyên văn)';
+        } else {
+            box.style.display = 'block';
+            btn.innerHTML = '<i class="fas fa-eye-slash"></i> Ẩn bài mẫu';
+        }
+    }
+
+    // 4. HỆ THỐNG CHẤM ĐIỂM THÔNG MINH (GRADING ALGORITHM)
+    function gradeAnswer(index, sample) {
+        const userText = document.getElementById(`input-${index}`).value.trim();
+        const scoreBox = document.getElementById(`score-${index}`);
+        
+        if (!userText) { alert("Bạn chưa nhập câu trả lời!"); return; }
+
+        // Step A: Phân tích Keywords (Từ vựng)
+        const cleanText = (txt) => txt.toLowerCase().replace(/[^\w\s]/g, '').split(/\s+/);
+        const sampleWords = cleanText(sample);
+        const userWords = cleanText(userText);
+        
+        // Lọc "stop words" để lấy từ khóa chính (verbs, nouns, adjectives)
+        const stopWords = ['the','is','a','an','to','and','of','in','it','so','that','my','i','do','are','was','were'];
+        const keyWords = sampleWords.filter(w => w.length > 3 && !stopWords.includes(w));
+        
+        let matchCount = 0;
+        keyWords.forEach(w => { if(userWords.includes(w)) matchCount++; });
+        let vocabScore = (matchCount / keyWords.length) * 10;
+
+        // Step B: Phân tích Structure (Cấu trúc VSTEP)
+        const linkers = ['firstly', 'secondly', 'finally', 'however', 'therefore', 'in addition', 'moreover', 'conclusion', 'because', 'although'];
+        let structScore = 0;
+        let foundLinkers = [];
+        linkers.forEach(l => {
+            if(userText.toLowerCase().includes(l)) {
+                structScore += 1.5;
+                foundLinkers.push(l);
+            }
+        });
+        if(structScore > 4) structScore = 4; // Max điểm cấu trúc là 4
+
+        // Step C: Phân tích Độ dài
+        let lengthRatio = userWords.length / sampleWords.length;
+        let lengthScore = lengthRatio > 0.7 ? 10 : (lengthRatio * 10);
+
+        // Tổng điểm (Trọng số: 50% từ vựng, 30% cấu trúc, 20% độ dài)
+        let totalScore = (vocabScore * 0.5) + (structScore * 0.75) + (lengthScore * 0.2); // Adjust weight
+        if(totalScore > 10) totalScore = 10;
+        totalScore = totalScore.toFixed(1);
+
+        // Feedback Text
+        let color = totalScore >= 7 ? '#2ecc71' : (totalScore >= 4 ? '#f1c40f' : '#e74c3c');
+        let comment = "";
+        if(totalScore >= 8) comment = "Xuất sắc! Bạn sử dụng từ vựng và cấu trúc rất sát với bài mẫu.";
+        else if(totalScore >= 6) comment = "Khá tốt. Bạn đã có ý chính, hãy chú ý thêm các từ nối (Firstly, However...).";
+        else comment = "Cần cố gắng hơn. Bài viết còn sơ sài hoặc thiếu từ vựng quan trọng.";
+
+        // Display
+        scoreBox.style.display = 'block';
+        scoreBox.style.borderLeftColor = color;
+        scoreBox.innerHTML = `
+            <div style="font-size:1.2rem; font-weight:800; color:${color}">ĐIỂM SỐ: ${totalScore}/10</div>
+            <div style="margin-top:5px; color:#ddd;">${comment}</div>
+            <div style="font-size:0.8rem; margin-top:5px; color:#888;">
+                • Từ khóa khớp: ${Math.round((matchCount/keyWords.length)*100)}%<br>
+                • Từ nối đã dùng: ${foundLinkers.length > 0 ? foundLinkers.join(', ') : "Chưa có (hãy dùng Firstly, However...)"}
+            </div>
+        `;
+    }
+
+    // 5. Music Player Logic (Search Query Embed)
+    function playMusic(type, btn) {
+        document.querySelectorAll('.music-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        let query = "";
+        if(type === 'anh_trai') query = "Anh+Trai+Say+Hi+Mua+2+Remix"; // Tìm kiếm Mùa 2 hoặc mới nhất
+        else query = "Em+Xinh+Say+Hi+Remix"; // Tìm kiếm Em Xinh
+        
+        // Sử dụng listType=search để luôn lấy video/playlist liên quan nhất
+        document.getElementById('yt-embed').src = `https://www.youtube.com/embed?listType=search&list=${query}&autoplay=1&mute=0`;
+    }
+
+    // 6. Timer Logic
+    let timeLeft = 1500;
+    let timerId = null;
+    function toggleTimer() {
+        if(timerId) { clearInterval(timerId); timerId = null; }
+        else {
+            timerId = setInterval(() => {
+                if(timeLeft > 0) { timeLeft--; updateTime(); }
+                else { clearInterval(timerId); alert("Hết giờ!"); }
+            }, 1000);
+        }
+    }
+    function updateTime() {
+        document.getElementById('timer').innerText = `${Math.floor(timeLeft/60).toString().padStart(2,'0')}:${(timeLeft%60).toString().padStart(2,'0')}`;
+    }
+</script>
+</body>
+</html>
